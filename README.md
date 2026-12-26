@@ -1,147 +1,152 @@
 # RADAR
-**AI Marketing & Growth Intelligence**
 
-An eight-agent decision-support platform for B2B marketing teams.
+**AI Marketing & Growth Intelligence** | Industry-adaptable B2B marketing intelligence and strategic decision-support | Independent portfolio prototype
 
-Developed by **Moumita Gain** as an independent portfolio project, RADAR brings market research, commercial strategy, campaign planning and marketing analytics into one application.
+RADAR is a Python and Streamlit application developed as a marketing and agentic-AI portfolio project by **Moumita Gain**. Industrial robotics provides the initial use case: turning fragmented public market information and marketing inputs into research drafts, campaign plans, budget scenarios and performance insights.
 
-**Initial case study:** Industrial robotics (CynLr). Designed to be adapted for other B2B industries.
+This is an independent demonstration, not an official product of CynLr, not an employer-commissioned system, and not a representation of its internal performance or approved marketing strategy.
 
-## Why RADAR?
+## Business problem
 
-Marketing teams often work across separate research, planning and reporting tools. RADAR brings these tasks together so marketers can:
+B2B marketing teams must connect market signals, competitive positioning, buying committees and technical product messaging with go-to-market execution, budgets and measurable outcomes. RADAR organizes these activities into eight purpose-specific workflows with a shared interface, reusable services and explicit evidence and data-quality checks.
 
-- Understand markets, competitors and buying committees.
-- Plan positioning, go-to-market and integrated campaigns.
-- Model channel budgets, projected returns and break-even.
-- Analyze campaign data and identify opportunities for improvement.
+## Eight specialized agents
 
-## How it works
+| # | Agent | Purpose and outputs |
+|---|---|---|
+| 1 | Brand & Market Intelligence | Market trends, target segments, positioning, risks, 30-60-90-day actions and KPIs, with source references and review status. |
+| 2 | Competitor Intelligence | Evidence-grounded competitive comparisons, SWOT, differentiation and proposed actions; unknown evidence remains unknown. |
+| 3 | Stakeholder & Channel Strategy | Buyer stakeholders, messaging priorities, channels, engagement actions and measurement framework. |
+| 4 | Technical Content Marketing | Six draft formats: technical blog, LinkedIn post, B2B outreach email, product brochure, sales one-pager and technical explainer. Uses a separate, source-linked claim catalogue and constrained narrative selection. |
+| 5 | GTM Strategy | Ideal customer profile, positioning, routes to market, sales alignment and staged 90-day execution plan. |
+| 6 | Campaign Planning | Integrated campaign strategy, audience/channel choices, account-based activities, calendar, deliverables and KPIs. |
+| 7 | Budget & ROI Planning | Channel allocation, cost per lead, projected customers and revenue, contribution ROI, break-even, scenario comparisons and allocation sensitivity. |
+| 8 | Performance Analytics | Validated aggregated CSV or synthetic demonstration data, channel KPIs, paid ROAS, contribution ROI, plan-versus-performance checks and prioritized optimization actions. |
 
-```mermaid
-flowchart TD
-    A["Business brief or CSV data"] --> B["RADAR dashboard"]
-    B --> C["Choose one of eight agents"]
-    C --> D["Analysis and quality checks"]
-    D --> E["Insights, strategies, charts and PDF reports"]
-    classDef input fill:#EAF4EE,stroke:#28734B,color:#173C2A
-    classDef core fill:#D8F0E2,stroke:#28734B,color:#173C2A
-    class A,E input
-    class B,C,D core
-```
+## Architecture
 
-The selected agent uses the appropriate shared services: public news and reviewed company evidence, AI assistance, or Python calculations. The eight agents are user-directed workflows; they do not automatically execute campaigns, spend budgets or contact customers.
+![RADAR architecture: business inputs enter the Streamlit dashboard, which routes to four agent groups: market intelligence, technical content, strategic planning and budget analytics. Shared evidence and quality checks precede reports, dashboards and PDF exports.](radar-architecture.png)
 
-## Eight agents
-
-| Agent | What it does |
-| --- | --- |
-| **1. Brand & Market Intelligence** | Market trends, positioning, target segments and opportunities. |
-| **2. Competitor Intelligence** | Competitor comparisons, SWOT and differentiation. |
-| **3. Stakeholder & Channel Strategy** | Buyer roles, messaging, marketing channels and engagement. |
-| **4. Technical Content Marketing** | Blogs, LinkedIn posts, emails, brochures, sales one-pagers and explainers using reviewed claims. |
-| **5. Go-to-Market (GTM) Strategy** | Ideal customer profile, positioning, sales alignment and 90-day action plans. |
-| **6. Campaign Planning** | Audience, channel mix, account-based marketing, calendar and KPIs. |
-| **7. Budget & ROI Planning** | Budget allocation, acquisition costs, projected returns and break-even. |
-| **8. Performance Analytics** | CSV-based performance measurement, plan comparisons and optimization actions. |
-
-## Try the project
-
-| Demonstration | What to try |
-| --- | --- |
-| **Market research** | Analyze brand positioning and opportunities in Indian industrial robotics. |
-| **Budget planning** | Model a 90-day INR 300,000 marketing budget under the supplied example assumptions. |
-| **Performance analytics** | Select synthetic demonstration data to explore channel performance and ROI. |
-
-The supplied example data and forecast results are fictional, not actual CynLr results or guaranteed business outcomes. Uploaded data must be authorized, aggregated and cover historical dates.
-
-**Live application:** Deployment and online testing are pending.
-
-## Designed for B2B
-
-RADAR's company, offer, industry, audience and marketing objective can be edited in the relevant agents. Its intended use cases include industrial technology, enterprise software, cybersecurity, medical technology and business financial services.
-
-The current technical-content claim catalogue supports reviewed robotics topics only. New technical claims require a reviewed evidence catalogue. Other industries require testing and domain-specific assumptions; no universal industry validation is claimed.
+The eight workflows share Python services. They are user-directed workflows, not autonomous agents that execute marketing spend, contact customers or automatically orchestrate one another. Agent 8 can compare with the last Agent 7 plan when comparable reporting conditions are established.
 
 ## Technology
 
-| Technology | Purpose |
-| --- | --- |
-| Python 3.14 | Agent workflows, validation and calculations |
-| Streamlit | Interactive dashboard |
-| Groq + GPT-OSS | Cloud AI generation and evidence review |
-| Ollama + Qwen | Optional local fallback for ordinary generation |
-| Google News RSS + curated sources | Market and company evidence |
-| Pandas + Plotly | Data analysis and visualizations |
-| ReportLab + Markdown PDF | Downloadable reports |
+- Python 3.14 (locally tested with 3.14.5)
+- Streamlit interface; Pandas and Plotly for analytics
+- Groq-hosted GPT-OSS models for generation and evidence review
+- Optional local Ollama fallback using Qwen for ordinary generation on a configured laptop
+- Google News RSS via Requests and Feedparser; dated, source-linked company profiles
+- ReportLab and Markdown PDF for downloadable reports
+- Python test scripts and explicit JSON/CSV validation
 
-## Reliability and responsible AI
+## Local setup
 
-- Research reports check source references and label their review status. AI review is not independent fact verification.
-- Technical product claims are restricted to reviewed evidence; drafts require human approval.
-- Budget and performance figures are calculated in Python, not invented by an AI model. Optional AI strategy suggestions use approved choices rather than raw financial records.
-- Do not provide confidential company information, personal information or credentials. Public research queries and relevant prompts may be sent to external services.
-- No automatic campaign publishing, CRM integration or marketing expenditure is implemented.
+1. Ensure Python 3.14 is installed, and clone or download this repository.
+2. Create and activate a virtual environment.
 
-<details>
-<summary><strong>Developer setup and deployment</strong></summary>
+   Windows CMD:
 
-### Run locally
+   ```cmd
+   python -m venv .venv
+   .venv\Scripts\activate.bat
+   python -m pip install -r requirements.txt
+   copy .env.example .env
+   ```
 
-Use Python 3.14 (locally tested with 3.14.5). Clone or download the repository, then run the following in its folder.
+   Linux/macOS:
 
-Windows CMD:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   cp .env.example .env
+   ```
 
-```cmd
-python -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-copy .env.example .env
-python -m streamlit run app.py
-```
+3. For cloud AI features, enter your own Groq API key in the local `.env` file. Do not commit the key. For optional laptop fallback, install and run Ollama with the model specified in `config.py` (currently `qwen2.5:1.5b`).
 
-Linux/macOS:
+4. Start the application:
+
+   ```bash
+   python -m streamlit run app.py
+   ```
+
+## Cloud deployment
+
+The intended hosting target is Streamlit Community Cloud. Select branch `main`, entry file `app.py` and Python 3.14 if available. The `requirements.txt` file pins the direct dependencies from the tested local environment; `packages.txt` requests Linux Unicode fonts for PDF reports.
+
+Add `GROQ_API_KEY` as a top-level secret in the hosting dashboard. Never commit `.env` or `.streamlit/secrets.toml`. The cloud deployment does not run Ollama on the user's laptop; if cloud AI is unavailable, existing controlled, rule-based or withheld-report paths apply. Network access, free-tier quotas and host limits can affect availability. Prefer a private or access-controlled demo when using a personal API key.
+
+Deployment and cloud smoke testing are separate from the verified local tests; do not present a hosted version as working until it has been tested.
+
+## Try the demo — original CynLr robotics case study
+
+1. Open **Brand & Market Intelligence** and request a 30-day research report about brand positioning and marketing opportunities in Indian industrial robotics. Check the research scope, sources, and review status before relying on claims.
+2. Open **Budget & ROI Planning**, choose `B2B complex sale`, and model a 90-day plan with INR 300,000 budget, 5% lead-to-customer rate, INR 300,000 attributed revenue per customer and 40% gross margin. With the tested default channel allocation and CPLs, the illustrative base case has 64.86 expected leads, 3.24 expected customers, 29.71% estimated contribution ROI and three whole break-even customers.
+3. Open **Performance Analytics** and select **Synthetic demonstration data**. The default eight-channel example records INR 123,000 spend, 131 leads, 61 qualified leads, six acquired customers and INR 760,000 attributed revenue. At 40% assumed gross margin, estimated contribution ROI is 147.15%.
+4. For an uploaded CSV, use the included interface template, historical dates and permission-approved aggregate data. Future dates are intentionally rejected for historical uploads.
+
+The numbers above are fictional demonstration or forecast inputs and outputs. They are not real CynLr metrics, achieved business outcomes or guaranteed financial results.
+
+## Reliability, evidence and responsible use
+
+- Source IDs and citations are checked against collected headlines and curated background. AI evidence review is not independent source verification; incomplete or risky output is replaced by a controlled draft or withheld.
+- Public headlines can be incomplete or duplicated. Company statements are attributed as manufacturer descriptions rather than verified technical performance.
+- Agent 4 limits factual product claims to a reviewed catalogue, generates hypothetical scenarios explicitly and requires technical/marketing approval.
+- Agents 7 and 8 use deterministic Python calculations. The optional AI strategy selector receives vetted option IDs, context and qualitative signals, rather than raw CSV rows, company names or exact financial amounts.
+- Missing observations and zero denominators are handled explicitly; ROAS is paid-ad-specific, and attribution must be consistent.
+- Do not enter confidential business information, personal data or credentials. Research and content prompts may be transmitted to the configured cloud model provider, and search queries may be transmitted to the news service. Use only public inputs or authorized aggregated demonstration data.
+- No automatic publishing, external campaign execution, CRM integration, verified revenue attribution or unrestricted AI action is implemented. Human approval is required.
+
+## Local regression tests
+
+The following scripts are included. They exercise calculation logic, constraints, fallback behavior, source handling and PDF exports using synthetic or mocked inputs.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp .env.example .env
-python -m streamlit run app.py
+python test_agent4_editorial.py
+python test_agent4_quality.py
+python test_day2_planning.py
+python test_day3_metrics.py
+python test_day4_integration.py
+python test_intelligence_completion.py
+python test_strategy.py
 ```
 
-Add your own `GROQ_API_KEY` to the local `.env` for cloud AI. Never commit this file. Optional local Ollama requires the model in `config.py` (currently `qwen2.5:1.5b`).
+Offline tests do not establish that source claims, live AI providers or cloud hosting will always work. The locally tested application also underwent selected live AI and report-generation checks.
 
-### Cloud deployment
+## Reuse beyond robotics
 
-Target: Streamlit Community Cloud. Use branch `main`, entry file `app.py` and Python 3.14 if available. Dependencies are specified in `requirements.txt` and Linux fonts in `packages.txt`.
+RADAR is designed for complex B2B marketing, including industrial technology, enterprise software, cybersecurity, medical technology and business financial services. CynLr is the original industrial robotics case study, not the platform identity. Different sectors have not all been independently tested.
 
-Store `GROQ_API_KEY` in Streamlit's app secrets, never in GitHub. Restrict demo access before using a personal key. Hosted RADAR cannot access the laptop's local Ollama server. Free-tier availability and model quotas may affect results.
+- Agent 1: enter the research topic and news keywords for the new market.
+- Agents 2–3: enter the new company, comparison company, industry, geography and marketing objective as applicable.
+- Agent 4: add reviewed product/company evidence before generating evidence-backed content for unsupported topics. The current catalogue is scoped to explicitly reviewed robotics topics; unverified promotional claims are not generated.
+- Agents 5–6: change the product/offer, industry, geography, audience, objective and channel mix.
+- Agents 7–8: enter the company, approved marketing assumptions, context and aggregated performance data; adapt channel allocation and KPI definitions to the business.
 
-### Tests
+Company fields are editable within the relevant workflows. There is no centralized company-profile selector yet. For new industries, review the sourced company profiles, marketing assumptions and technical claims; validate outputs against approved evidence, domain-specific metrics and applicable compliance requirements. No B2C retail-specific model or production enterprise integration is claimed.
 
-The repository includes seven offline regression scripts (`test_*.py`) covering evidence handling, content, planning, metrics, strategy and PDF exports. They use synthetic or mocked inputs; passing these tests does not establish live-provider or cloud-host reliability.
-
-### Repository structure
+## Repository structure
 
 ```text
-app.py              Streamlit application
-config.py           Model configuration
-agents/             Eight marketing workflows
-services/           Shared AI, evidence, data and report services
-test_*.py           Offline regression scripts
-requirements.txt    Python dependencies
-packages.txt        Linux font dependencies
-.env.example        Empty credential template
-.gitignore          Keeps secrets and local files out of Git
+radar-ai-marketing-intelligence/
+├── app.py                      # Streamlit entry point
+├── config.py                   # Model configuration
+├── agents/                     # Eight specialized workflows
+├── services/                   # Evidence, AI, metrics, strategy, UI and PDF services
+│   ├── company_profiles.json   # Source-linked background records
+│   ├── content_claims.json     # Technical content claim catalogue
+│   └── fonts/                  # Bundled fonts and their licenses
+├── test_*.py                   # Offline regression scripts
+├── requirements.txt            # Direct Python dependencies
+├── packages.txt                # Linux font package
+├── .env.example                # Empty credential template
+└── .gitignore                  # Excludes secrets and local files
 ```
-
-</details>
 
 ## Author
 
-**Moumita Gain** — Marketing, Brand Strategy, Business Strategy & AI Application Development
+**Moumita Gain** — marketing, branding, business strategy and AI application development.
 
-[GitHub portfolio](https://github.com/moumitagain-agenticai)
+Portfolio: [moumitagain-agenticai](https://github.com/moumitagain-agenticai)
 
-RADAR is an independent educational portfolio project, not an official CynLr application or an employer-commissioned system. The bundled DM Sans and Lato fonts retain their own SIL Open Font License notices in `services/fonts/`. No additional software license is granted by this README.
+Company names are used for an educational case study. The bundled DM Sans and Lato fonts have their own SIL Open Font License notices in `services/fonts/`. No additional software license is implied by this README.
