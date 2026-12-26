@@ -1,0 +1,285 @@
+{
+  "reviewed_on": "2026-12-24",
+  "companies": {
+    "CynLr": {
+      "aliases": [
+        "CynLr"
+      ],
+      "angles": {
+        "vision": {
+          "label": "CLX1 and Object Intelligence",
+          "keywords": [
+            "clx1",
+            "clx",
+            "vision",
+            "object intelligence",
+            "perception",
+            "flexible",
+            "adaptive",
+            "automation",
+            "robotics",
+            "manufacturing"
+          ],
+          "hook": "A production line changes. Can its robots keep up?",
+          "headline": "Flexible factory automation starts with object perception",
+          "scenario": "Imagine a production line receiving a new mix of components. Their shapes, orientations and surface finishes vary, and the next handling task may not look like the last.",
+          "pain": "Unfamiliar shapes, orientations and reflective surfaces can complicate robotic object handling.",
+          "impact": "When the part mix changes, engineering teams need to reassess whether the handling process remains reliable.",
+          "solution": "Start with the robot's ability to perceive objects, not just the motion it needs to perform.",
+          "benefit": "A broader range of handleable parts and simpler changeovers are goals worth testing; results depend on the application.",
+          "use_case": "Consider a mixed-part work cell where components arrive in different orientations or have varied surface finishes.",
+          "technical": "Perception involves obtaining information about an object's position, orientation and properties. Manipulation is the physical interaction with it. A vision platform and the rest of a robotic system must be assessed together; recognizing a part does not establish whether it can be grasped and handled reliably.",
+          "validation": "Test object recognition and handling separately with representative parts, lighting, tooling and acceptance criteria. Ask the engineering team about integration and safety.",
+          "email_subject": "Evaluating variable-part handling on your line",
+          "email_pain": "Do changing component geometries or reflective surfaces complicate your robotic handling tasks?",
+          "tags": [
+            "RoboticVision",
+            "IndustrialAutomation",
+            "Manufacturing"
+          ],
+          "claim_ids": [
+            "C1",
+            "C2"
+          ],
+          "sales_headline": "Explore flexible object handling with CLX1"
+        },
+        "cyro": {
+          "label": "CyRo stationary robotics",
+          "keywords": [
+            "cyro",
+            "sorting",
+            "kitting",
+            "assembly",
+            "stationary",
+            "bin picking",
+            "work cell"
+          ],
+          "hook": "Could one work cell serve a changing mix of parts?",
+          "headline": "Designing a work cell for changing production demands",
+          "scenario": "Imagine a work cell that needs to prepare different kits or handle a new set of components for an assembly task.",
+          "pain": "Differences in component geometry, orientation and task sequence can complicate automated handling.",
+          "impact": "A production team must establish repeatable handling and a workable changeover process before expanding the application.",
+          "solution": "Evaluate a fixed robotic work cell around object handling and coordinated manipulation.",
+          "benefit": "The potential value is greater application flexibility, subject to testing each task and part family.",
+          "use_case": "Consider a kitting, sorting or standardized assembly cell with representative component variants.",
+          "technical": "A fixed work cell defines a bounded operating area. Perception, reach, gripping, task sequencing and coordinated movement must be considered together when designing a manipulation task.",
+          "validation": "Evaluate handling success, cycle time, tooling, reach, safety and changeover effort against the current process.",
+          "email_subject": "A technical discussion on flexible work cells",
+          "email_pain": "Are changing kits or component variants adding complexity to your sorting or assembly cells?",
+          "tags": [
+            "Robotics",
+            "FactoryAutomation",
+            "Manufacturing"
+          ],
+          "claim_ids": [
+            "C3"
+          ],
+          "sales_headline": "Explore flexible work-cell automation with CyRo"
+        },
+        "cynoid": {
+          "label": "Cynoid 7A multi-station robotics",
+          "keywords": [
+            "cynoid",
+            "7a",
+            "multi-station",
+            "multistation",
+            "mobile",
+            "workstations",
+            "machine tending"
+          ],
+          "hook": "What if the handling task moves from one station to another?",
+          "headline": "Think beyond a single work cell",
+          "scenario": "Imagine multiple manufacturing stations requiring different handling tasks at different points in the production schedule.",
+          "pain": "Distributing automation across workstations can complicate task allocation and equipment utilization.",
+          "impact": "Teams must understand movement, access and station-level workflow before investing in a multi-station approach.",
+          "solution": "Evaluate mobile manipulation for tasks distributed across workstations.",
+          "benefit": "The opportunity is to explore whether shared robotic resources fit the plant's actual workflow.",
+          "use_case": "Consider a multi-station machine-tending application with different access and handling requirements.",
+          "technical": "Mobile manipulation combines movement between locations with physical object handling. A successful application depends on both navigation and the manipulation task at each station.",
+          "validation": "Assess routes, station access, task sequencing, safety, tooling and handling performance in the target environment.",
+          "email_subject": "Exploring multi-station robotic handling",
+          "email_pain": "Does your team need to coordinate handling tasks across several workstations?",
+          "tags": [
+            "MobileRobotics",
+            "Manufacturing",
+            "Automation"
+          ],
+          "claim_ids": [
+            "C4"
+          ],
+          "sales_headline": "Explore multi-station automation with Cynoid 7A"
+        },
+        "mantroid": {
+          "label": "Mantroid mobile robotic system",
+          "keywords": [
+            "mantroid",
+            "retrieval",
+            "logistics",
+            "warehouse",
+            "warehousing"
+          ],
+          "hook": "How do you automate handling when access and retrieval conditions vary?",
+          "headline": "Rethinking robotic retrieval in changing spaces",
+          "scenario": "Imagine a facility with retrieval tasks distributed across locations and storage heights.",
+          "pain": "Access, object variation and retrieval requirements can complicate automation design.",
+          "impact": "Teams need to confirm the physical operating envelope and safe task execution before deployment.",
+          "solution": "Evaluate a mobile robotic system for the intended retrieval workflow.",
+          "benefit": "The potential value is a handling approach aligned to the facility's access and task requirements.",
+          "use_case": "Consider a retrieval task in a representative storage or logistics setting.",
+          "technical": "Mobile retrieval combines access to a location with the physical interaction required to pick or move an object. These functions need to be tested as a complete workflow.",
+          "validation": "Confirm reach, payload, access dimensions, handling, navigation, safety and commercial availability with the product owner.",
+          "email_subject": "Evaluating robotic retrieval requirements",
+          "email_pain": "Are varied access or retrieval requirements complicating your facility's automation planning?",
+          "tags": [
+            "Robotics",
+            "LogisticsAutomation",
+            "MaterialHandling"
+          ],
+          "claim_ids": [
+            "C5"
+          ],
+          "sales_headline": "Explore mobile retrieval with Mantroid"
+        },
+        "partnership": {
+          "label": "CynLr and Tech Mahindra collaboration",
+          "keywords": [
+            "tech mahindra",
+            "partnership",
+            "partner",
+            "channel",
+            "go-to-market",
+            "gtm"
+          ],
+          "hook": "How do manufacturers move from an automation concept to a workable deployment?",
+          "headline": "Connect robotic intelligence with manufacturing integration",
+          "scenario": "Imagine a manufacturing team assessing an automation concept that needs to fit an existing production environment.",
+          "pain": "Moving from a concept to a plant-ready application involves technical and integration questions.",
+          "impact": "A proposed project needs clear responsibility, scope and acceptance criteria before the team can assess its feasibility.",
+          "solution": "Explore how robotics technology and manufacturing integration expertise could be coordinated for a specific application.",
+          "benefit": "The opportunity is to align technology assessment with the practical requirements of a manufacturing project.",
+          "use_case": "Consider an automotive, electronics or logistics application and discuss the roles needed to assess it.",
+          "technical": "Systems integration is the work of connecting technology, controls, workflows and operational requirements. An announced partnership does not itself establish successful deployment.",
+          "validation": "Confirm partner responsibilities, current offering, deployment scope, commercial terms and technical acceptance criteria.",
+          "email_subject": "Discussing adaptive factory automation requirements",
+          "email_pain": "Are you assessing how to translate an automation concept into a defined manufacturing application?",
+          "tags": [
+            "IndustrialAutomation",
+            "SystemsIntegration",
+            "Manufacturing"
+          ],
+          "claim_ids": [
+            "C6"
+          ],
+          "sales_headline": "Explore adaptive automation with CynLr and Tech Mahindra"
+        }
+      }
+    },
+    "Teradyne Robotics": {
+      "aliases": [
+        "Teradyne Robotics"
+      ],
+      "angles": {
+        "portfolio": {
+          "label": "Collaborative and mobile robotics portfolio",
+          "keywords": [
+            "robotics",
+            "automation",
+            "portfolio",
+            "cobot",
+            "collaborative",
+            "mobile",
+            "manufacturing",
+            "universal robots",
+            "mir"
+          ],
+          "hook": "Where does the automation task begin: at the work cell or between stations?",
+          "headline": "Match the robotic system to the manufacturing task",
+          "scenario": "Imagine a facility evaluating both work-cell automation and the movement of material between locations.",
+          "pain": "Different movement and manipulation tasks require different application assessments.",
+          "impact": "Choosing a system without mapping the task and operating environment can create integration questions.",
+          "solution": "Assess collaborative robot and autonomous mobile robot categories against the intended workflow.",
+          "benefit": "The opportunity is to match the automation approach to the task rather than choose a system before defining the requirement.",
+          "use_case": "Compare a bounded work-cell task with a material movement task between locations.",
+          "technical": "A collaborative robot and an autonomous mobile robot address different classes of problems. The suitability of either depends on the application, its configuration and safety assessment.",
+          "validation": "Confirm product specifications, payload, application scope, safety requirements and integration with the relevant product team.",
+          "email_subject": "Mapping robotics to your manufacturing workflow",
+          "email_pain": "Are you evaluating work-cell automation or material movement between stations?",
+          "tags": [
+            "Robotics",
+            "Manufacturing",
+            "Automation"
+          ],
+          "claim_ids": [
+            "C7"
+          ],
+          "sales_headline": "Match collaborative and mobile robotics to your workflow"
+        }
+      }
+    }
+  },
+  "claims": {
+    "C1": {
+      "profile_id": "P1",
+      "copy": "CynLr develops Object Intelligence for robots.",
+      "source": "https://www.cynlr.com/newsroom/cynlr-tech-mahindra-partnership",
+      "publisher": "CynLr",
+      "type": "Company description",
+      "feature": "Object Intelligence for robots",
+      "differentiation": "An object-centric approach to robotic intelligence"
+    },
+    "C2": {
+      "profile_id": "P2",
+      "copy": "CynLr describes CLX1 as a hardware-and-software vision platform intended to support object perception and handling applications.",
+      "source": "https://www.cynlr.com/",
+      "publisher": "CynLr",
+      "type": "Manufacturer description",
+      "feature": "Integrated hardware-and-software vision platform",
+      "differentiation": "Object-focused vision combining hardware and software"
+    },
+    "C3": {
+      "profile_id": "P3",
+      "copy": "CynLr presents CyRo as a stationary dual-arm robot powered by its Object Intelligence stack, with sorting, kitting and assembly among its intended applications.",
+      "source": "https://www.cynlr.com/products/cyro",
+      "publisher": "CynLr",
+      "type": "Manufacturer description",
+      "feature": "Stationary dual-arm configuration with Object Intelligence",
+      "differentiation": "Object Intelligence in a fixed dual-arm work cell"
+    },
+    "C4": {
+      "profile_id": "P4",
+      "copy": "CynLr presents Cynoid 7A as a mobile robotic system for operating across multiple workstations.",
+      "source": "https://www.cynlr.com/products/cynoid",
+      "publisher": "CynLr",
+      "type": "Manufacturer description",
+      "feature": "Mobile multi-station design",
+      "differentiation": "Mobile manipulation for distributed workstations"
+    },
+    "C5": {
+      "profile_id": "P5",
+      "copy": "CynLr lists Mantroid as a mobile robotic system oriented toward logistics and retrieval applications.",
+      "source": "https://www.cynlr.com/",
+      "publisher": "CynLr",
+      "type": "Manufacturer description",
+      "feature": "Mobile system for logistics and retrieval applications",
+      "differentiation": "Mobile robotic design for retrieval-oriented applications"
+    },
+    "C6": {
+      "profile_id": "P6",
+      "copy": "CynLr and Tech Mahindra announced a go-to-market partnership combining Object Intelligence with manufacturing integration expertise.",
+      "source": "https://www.cynlr.com/newsroom/cynlr-tech-mahindra-partnership",
+      "publisher": "CynLr",
+      "type": "Company announcement, 10 December 2026",
+      "feature": "Announced technology and integration collaboration",
+      "differentiation": "Proposed combination of robotic intelligence and integration expertise"
+    },
+    "C7": {
+      "profile_id": "P7",
+      "copy": "Teradyne Robotics includes Universal Robots, a collaborative robot business, and Mobile Industrial Robots, an autonomous mobile robot business.",
+      "source": "https://www.teradyne.com/robotics/",
+      "publisher": "Teradyne",
+      "type": "Company description",
+      "feature": "Collaborative robot and autonomous mobile robot businesses",
+      "differentiation": "A portfolio spanning those two robotics categories"
+    }
+  }
+}

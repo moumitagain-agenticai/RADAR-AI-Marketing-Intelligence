@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-24",
+  "description": "Reusable, source-backed company background. Company publications confirm what the organization publicly states; they do not independently validate performance claims. Dates below identify events, not news article publication dates. Refresh before relying on time-sensitive information.",
+  "companies": [
+    {
+      "name": "CynLr",
+      "aliases": [
+        "CynLr"
+      ],
+      "industry": "Robotics and industrial automation",
+      "facts": [
+        {
+          "id": "P1",
+          "type": "company_background",
+          "statement": "CynLr is a Bengaluru-based robotics and AI company developing Object Intelligence for robots.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/newsroom/cynlr-tech-mahindra-partnership"
+        },
+        {
+          "id": "P2",
+          "type": "manufacturer_description",
+          "statement": "CynLr describes its CLX1 vision stack as supporting visual object perception and manipulation, including objects with challenging visual properties. Treat technical performance as a manufacturer claim, not an independently validated measurement.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/"
+        },
+        {
+          "id": "P3",
+          "type": "manufacturer_description",
+          "statement": "CyRo is presented as a stationary dual-arm robot powered by CynLr's Object Intelligence stack, with applications including sorting, kitting and assembly.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/products/cyro"
+        },
+        {
+          "id": "P4",
+          "type": "manufacturer_description",
+          "statement": "Cynoid 7A is described as a mobile robot system for operations across multiple workstations. Avoid asserting an exact arm count without checking the latest product specifications.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/products/cynoid"
+        },
+        {
+          "id": "P5",
+          "type": "manufacturer_description",
+          "statement": "CynLr's website also lists Mantroid, a mobile robotic system. Commercial availability, price and performance guarantees are not established by this reference.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/"
+        },
+        {
+          "id": "P6",
+          "type": "company_announcement",
+          "event_date": "2026-12-10",
+          "statement": "CynLr and Tech Mahindra announced a go-to-market partnership for adaptive factory automation. The announcement identifies automotive, semiconductor, aerospace and warehousing as application sectors; these are not proof of actual customers or sales.",
+          "publisher": "CynLr",
+          "url": "https://www.cynlr.com/newsroom/cynlr-tech-mahindra-partnership"
+        }
+      ]
+    },
+    {
+      "name": "Teradyne Robotics",
+      "aliases": [
+        "Teradyne Robotics",
+        "Universal Robots",
+        "Mobile Industrial Robots"
+      ],
+      "industry": "Robotics and industrial automation",
+      "facts": [
+        {
+          "id": "P7",
+          "type": "company_background",
+          "statement": "Teradyne Robotics includes the Universal Robots collaborative robot business and the Mobile Industrial Robots (MiR) autonomous mobile robot business.",
+          "publisher": "Teradyne",
+          "url": "https://www.teradyne.com/robotics/"
+        },
+        {
+          "id": "P8",
+          "type": "company_announcement",
+          "event_date": "2026-12-18",
+          "statement": "Teradyne Robotics announced the opening of a Bengaluru research and development and customer support center, including application testing, training and service functions.",
+          "publisher": "Universal Robots",
+          "url": "https://www.universal-robots.com/news-and-media/news-center/teradyne-robotics-opens-bengaluru-r-d-hub-bringing-its-robotics-and-ai-technology-closer-to-customers-and-partners-in-india/"
+        }
+      ]
+    }
+  ]
+}

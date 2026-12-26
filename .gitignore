@@ -1,0 +1,36 @@
+# API credentials and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.key
+*.pem
+credentials*.json
+secrets*.json
+
+# Python environment and cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local editor settings
+.vscode/
+tempCodeRunnerFile.py
+
+# Backups and temporary files
+backups/
+*.bak*
+*.tmp
+*.log
+
+# Private data and generated reports
+/data/
+/docs/
+*.pdf
+*.csv
+*.xlsx
+*.zip
+*.db
+*.sqlite*
