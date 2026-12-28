@@ -4,8 +4,10 @@ from agents.gtm_strategy import analyze_gtm
 from agents.campaign_planning import analyze_campaign
 from services.planning_baselines import CHANNELS
 from services.planning_pdf import generate_planning_pdf
+from services.web_research_service import RESEARCH_MODES,run_research_workflow
 
-def _render(kind):
+def _render(kind,research_mode=RESEARCH_MODES[0],web_cache=None):
+    if web_cache is None: web_cache=st.session_state.setdefault("radar_public_web_cache",{})
     gtm=kind=="gtm"
     title="GTM Strategy" if gtm else "Campaign Planning"
     prefix="radar_day2_"+kind
@@ -33,9 +35,9 @@ def _render(kind):
         with st.spinner("Collecting evidence and preparing "+title.lower()+"..."):
             try:
                 if gtm:
-                    result=analyze_gtm(company,offer,market,audience,objective,reporting,use_ai)
+                    result=run_research_workflow(web_cache,research_mode,analyze_gtm,company,offer,market,audience,objective,reporting,use_ai,web_research=use_ai)
                 else:
-                    result=analyze_campaign(company,offer,market,audience,objective,reporting,duration,channels,use_ai)
+                    result=run_research_workflow(web_cache,research_mode,analyze_campaign,company,offer,market,audience,objective,reporting,duration,channels,use_ai,web_research=use_ai)
                 if result["errors"]:
                     for err in result["errors"]:
                         st.error(err)
@@ -62,8 +64,8 @@ def _render(kind):
             st.download_button("Download PDF Report",saved["pdf"],filename+".pdf",mime="application/pdf",key=prefix+"_pdf")
         st.download_button("Download Text Report",saved["report"],filename+".txt",mime="text/plain",key=prefix+"_txt")
 
-def render_gtm_tab():
-    _render("gtm")
+def render_gtm_tab(research_mode=RESEARCH_MODES[0],web_cache=None):
+    _render("gtm",research_mode,web_cache)
 
-def render_campaign_tab():
-    _render("campaign")
+def render_campaign_tab(research_mode=RESEARCH_MODES[0],web_cache=None):
+    _render("campaign",research_mode,web_cache)

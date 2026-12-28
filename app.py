@@ -1,13 +1,14 @@
 import streamlit as st
 
 from agents.market_intelligence import analyze_market
-from agents.competitor_intelligence import analyze_competitor
+from agents.competitor_intelligence import analyze_competitor, analyze_discovery
 from agents.stakeholder_channel import analyze_stakeholder_channel
 from agents.technical_content import analyze_technical_content, CONTENT_FORMATS
 from services.pdf_service import format_report
 from services.intelligence_display import format_intelligence_display, report_mode, generate_intelligence_pdf
 from services.content_pdf import generate_content_pdf
 from services.professional_pdf import generate_pdf
+from services.web_research_service import RESEARCH_MODES, run_research_workflow
 
 
 st.set_page_config(
@@ -18,6 +19,11 @@ st.set_page_config(
 st.title("RADAR")
 st.subheader("AI Marketing & Growth Intelligence")
 st.caption("B2B marketing intelligence and strategic decision support. CynLr is the original robotics case study; edit the company and market inputs for your own business.")
+
+web_cache=st.session_state.setdefault("radar_public_web_cache",{})
+def research_run(fn,*args,**kwargs):
+    return run_research_workflow(web_cache,RESEARCH_MODES[0],fn,*args,**kwargs)
+
 
 
 def save_report(key, title, report):
@@ -98,9 +104,11 @@ with market_tab:
 
     st.header("Brand & Market Intelligence Agent")
 
-    topic = st.text_area(
-        "Enter your market research topic"
-    )
+    market_company = st.text_input("Company name", value="CynLr", key="market_company")
+    market_industry = st.text_input("Product market / industry", value="Industrial robotics", key="market_industry")
+    market_geo = st.text_input("Geography (optional)", value="India", key="market_geo")
+    topic = st.text_area("Research topic / marketing objective")
+    st.caption("RADAR searches company and industry news, broader background and relevant public webpages. Recent same-scope webpage evidence can be reused; AI availability is reported with results.")
 
     market_days = st.selectbox(
         "Select reporting period (days)",
@@ -108,27 +116,22 @@ with market_tab:
         index=1,
         key="market_days"
     )
-    market_search_query = st.text_input(
-        "News search keywords (optional)",
-        placeholder="Example: Industrial robotics India",
-        key="market_search_query"
-    )
     if st.button(
         "Generate Intelligence",
         key="market_button"
     ):
 
-        if topic.strip():
+        if all(v.strip() for v in (topic, market_company, market_industry)):
 
             st.session_state["market_result"] = None
 
             with st.spinner("Analyzing market intelligence..."):
 
                 try:
-                    report = analyze_market(
+                    report = research_run(analyze_market,
                         topic.strip(),
                         max_age_days=market_days,
-                        search_query=market_search_query.strip() or None
+                        company=market_company.strip(), market=market_industry.strip(), geography=market_geo.strip(), web_research=True
                     )
 
                     save_report(
@@ -145,7 +148,7 @@ with market_tab:
                     )
 
         else:
-            st.warning("Please enter a market research topic.")
+            st.warning("Please enter the company, product market and research topic.")
 
     display_report(
         "market_result",
@@ -158,59 +161,32 @@ with competitor_tab:
 
     st.header("Competitor Intelligence Agent")
 
-    company = st.text_input(
-        "Enter your company name",
-        value="CynLr"
-    )
-
-    competitor = st.text_input(
-        "Enter comparison company name"
-    )
-
-    competitor_days = st.selectbox(
-        "Select reporting period (days)",
-        [7, 30, 90],
-        index=1,
-        key="competitor_days"
-    )
-
-    if st.button(
-        "Generate Competitor Intelligence",
-        key="competitor_button"
-    ):
-
-        if not company.strip() or not competitor.strip():
-
-            st.warning("Please enter both company names.")
-
-        elif company.strip().casefold() == competitor.strip().casefold():
-
+    competitor_mode = st.radio("Research mode", ["Discover competitors", "Compare two companies"], key="competitor_mode")
+    company = st.text_input("Company name", value="CynLr", key="competitor_company")
+    competitor_market = st.text_input("Product market / industry", value="Industrial robotics", key="competitor_market")
+    competitor_geo = st.text_input("Geography (optional)", value="India", key="competitor_geo")
+    competitor = ""
+    if competitor_mode == "Compare two companies":
+        competitor = st.text_input("Comparison company name", key="comparison_company")
+    else:
+        st.caption("Searches news and public webpage evidence, when available, for existing suppliers and new launch/funding signals. Results are evidence-linked leads; direct competition requires validation.")
+    competitor_days = st.selectbox("Recent reporting period (days)", [7, 30, 90], index=1, key="competitor_days")
+    if st.button("Generate Competitor Intelligence", key="competitor_button"):
+        if not company.strip() or not competitor_market.strip() or (competitor_mode == "Compare two companies" and not competitor.strip()):
+            st.warning("Please enter the company, product market and comparison company if comparing.")
+        elif competitor_mode == "Compare two companies" and company.strip().casefold() == competitor.strip().casefold():
             st.warning("Please enter two different companies.")
-
         else:
-
             st.session_state["competitor_result"] = None
-
-            with st.spinner("Analyzing competitive intelligence..."):
-
+            with st.spinner("Searching public evidence and analyzing competitors..."):
                 try:
-                    report = analyze_competitor(
-                        company.strip(),
-                        competitor.strip(),
-                        max_age_days=competitor_days
-                    )
-
-                    save_report(
-                        "competitor_result",
-                        "Competitor Intelligence Report",
-                        report
-                    )
-
+                    if competitor_mode == "Discover competitors":
+                        report = research_run(analyze_discovery,company.strip(), competitor_market.strip(), competitor_geo.strip(), competitor_days, web_research=True)
+                    else:
+                        report = research_run(analyze_competitor,company.strip(), competitor.strip(), competitor_days, market=competitor_market.strip(), geography=competitor_geo.strip(), web_research=True)
+                    save_report("competitor_result", "Competitor Intelligence Report", report)
                 except Exception as error:
-                    st.error(
-                        f"Report generation failed: "
-                        f"{type(error).__name__}"
-                    )
+                    st.error(f"Report generation failed: {type(error).__name__}")
 
     display_report(
         "competitor_result",
@@ -263,11 +239,11 @@ with stakeholder_tab:
 
             with st.spinner("Analyzing stakeholders and marketing channels..."):
                 try:
-                    report = analyze_stakeholder_channel(
+                    report = research_run(analyze_stakeholder_channel,
                         stakeholder_company.strip(),
                         stakeholder_market.strip(),
                         stakeholder_objective.strip(),
-                        max_age_days=stakeholder_days
+                        max_age_days=stakeholder_days, web_research=True
                     )
 
                     save_report(
@@ -421,10 +397,10 @@ with content_tab:
 from services.planning_ui import render_gtm_tab, render_campaign_tab
 
 with gtm_tab:
-    render_gtm_tab()
+    render_gtm_tab(RESEARCH_MODES[0],web_cache)
 
 with campaign_tab:
-    render_campaign_tab()
+    render_campaign_tab(RESEARCH_MODES[0],web_cache)
 
 # RADAR Day 3 - deterministic marketing metrics
 from services.metrics_ui import render_budget_tab, render_performance_tab

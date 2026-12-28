@@ -140,6 +140,9 @@ def _cta_candidates(topic):
 
 def _cloud_plan(prompt):
     """One bounded request using existing free Groq settings. No Ollama fallback."""
+    from services.ai_service import cloud_retry_remaining, note_cloud_rate_limit
+    if cloud_retry_remaining():
+        raise RuntimeError("Cloud cooldown active; use controlled editorial fallback")
     from dotenv import load_dotenv
     load_dotenv()
     key = os.getenv("GROQ_API_KEY")
@@ -147,12 +150,16 @@ def _cloud_plan(prompt):
         raise RuntimeError("Cloud key unavailable")
     from groq import Groq
     from config import GROQ_FAST_MODEL
-    response = Groq(api_key=key, timeout=12.0, max_retries=0).chat.completions.create(
-        model=GROQ_FAST_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.1,
-        max_completion_tokens=1200,
-    )
+    try:
+        response = Groq(api_key=key, timeout=12.0, max_retries=0).chat.completions.create(
+            model=GROQ_FAST_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.1,
+            max_completion_tokens=1200,
+        )
+    except Exception as error:
+        note_cloud_rate_limit(error)
+        raise
     choice = response.choices[0]
     if getattr(choice, "finish_reason", None) == "length":
         raise RuntimeError("Truncated plan")

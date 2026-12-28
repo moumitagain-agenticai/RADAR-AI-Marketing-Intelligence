@@ -2,6 +2,9 @@
 import os
 import time
 import math
+import threading
+from contextvars import ContextVar
+from contextlib import contextmanager
 import requests
 from dotenv import load_dotenv
 from groq import Groq, APIError
@@ -12,6 +15,66 @@ load_dotenv()
 _REVIEW_TOKEN_LIMIT = 4096
 _REVIEW_MAX_WAIT = 45.0
 _GPT_OSS_MODELS = {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}
+_COOLDOWN_UNTIL = 0.0
+_COOLDOWN_LOCK = threading.Lock()
+_MODEL_DISABLED=ContextVar("radar_model_disabled",default=False)
+_AUTO_RESEARCH=ContextVar("radar_auto_research",default=False)
+
+
+class EvidenceOnlyMode(RuntimeError):
+    """Model analysis intentionally skipped; report must not claim AI review."""
+    def __init__(self, retry_after_seconds=0):
+        super().__init__("Evidence-only mode: model calls disabled")
+        self.retry_after_seconds=retry_after_seconds
+        self.intentional_evidence_only=True
+
+
+@contextmanager
+def evidence_only_mode(disabled, automatic=False):
+    token=_MODEL_DISABLED.set(disabled or _MODEL_DISABLED.get())
+    auto_token=_AUTO_RESEARCH.set(automatic or _AUTO_RESEARCH.get())
+    try:
+        yield
+    finally:
+        _MODEL_DISABLED.reset(token)
+        _AUTO_RESEARCH.reset(auto_token)
+
+
+class EvidenceReviewUnavailable(RuntimeError):
+    """Expose only a safe cooldown duration to the report quality gate."""
+    def __init__(self, retry_after_seconds=0):
+        super().__init__("Cloud evidence review unavailable")
+        self.retry_after_seconds = retry_after_seconds
+
+
+def cloud_retry_remaining():
+    with _COOLDOWN_LOCK:
+        return max(0.0, _COOLDOWN_UNTIL - time.monotonic())
+
+
+def note_cloud_rate_limit(error):
+    """Conservatively honor the provider's Retry-After across this app process."""
+    global _COOLDOWN_UNTIL
+    if getattr(error, "status_code", None) != 429:
+        return None
+    headers = getattr(getattr(error, "response", None), "headers", {}) or {}
+    try:
+        seconds = float(headers.get("retry-after", ""))
+    except (TypeError, ValueError):
+        seconds = 60.0
+    if not math.isfinite(seconds) or seconds < 0:
+        seconds = 60.0
+    with _COOLDOWN_LOCK:
+        _COOLDOWN_UNTIL = max(_COOLDOWN_UNTIL, time.monotonic() + seconds + 1.0)
+    print("Cloud retry-after (seconds):", seconds, flush=True)
+    for name in ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+                 "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens",
+                 "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"):
+        value = headers.get(name)
+        # Only log bounded numeric values and time-duration strings, never arbitrary provider text.
+        if isinstance(value, str) and len(value) <= 32 and all(c in "0123456789.dhms" for c in value):
+            print(name + ":", value, flush=True)
+    return seconds + 1.0
 
 
 def _is_evidence_review(prompt):
@@ -33,22 +96,27 @@ def _review_prompt(prompt):
 
 
 def _rate_limit_wait(error):
-    if getattr(error, "status_code", None) != 429:
-        return None
-    headers = getattr(getattr(error, "response", None), "headers", {}) or {}
-    try:
-        seconds = float(headers.get("retry-after", ""))
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(seconds) or seconds < 0:
-        return None
-    print("Cloud retry-after (seconds):", seconds)
-    # A little padding ensures we do not retry before the provider's deadline.
-    wait = seconds + 1.0
-    return wait if wait <= _REVIEW_MAX_WAIT else None
+    wait = note_cloud_rate_limit(error)
+    return wait if wait is not None and wait <= _REVIEW_MAX_WAIT else None
+
+
+def log_usage(response, stage, model):
+    """Safe usage diagnostics; no request text, key, or response content."""
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return
+    values = []
+    for attr in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        count = getattr(usage, attr, None)
+        if type(count) is int and count >= 0:
+            values.append(f"{attr}={count}")
+    if values:
+        print("AI usage:", stage, model, *values, flush=True)
 
 
 def generate_response(prompt):
+    if _MODEL_DISABLED.get() or (_AUTO_RESEARCH.get() and cloud_retry_remaining()):
+        raise EvidenceOnlyMode(math.ceil(cloud_retry_remaining()))
     review = _is_evidence_review(prompt)
     api_key = os.getenv("GROQ_API_KEY")
 
@@ -56,7 +124,7 @@ def generate_response(prompt):
         print("AI review skipped: offline draft; manual verification required.")
         raise RuntimeError("Review unavailable for offline draft")
 
-    if api_key:
+    if api_key and not cloud_retry_remaining():
         client = Groq(api_key=api_key, timeout=25.0 if review else 20.0, max_retries=0)
         choices = [GROQ_FAST_MODEL, GROQ_MODEL] if review else [GROQ_MODEL, GROQ_FAST_MODEL]
         models = list(dict.fromkeys(model for model in choices if model))
@@ -64,6 +132,8 @@ def generate_response(prompt):
         stop_review = False
         for model in models:
             while True:
+                if cloud_retry_remaining():
+                    break
                 options = dict(model=model,
                                messages=[{"role": "user", "content": _review_prompt(prompt) if review else prompt}],
                                temperature=0.1 if review else 0.3,
@@ -78,23 +148,24 @@ def generate_response(prompt):
                     }
                 try:
                     response = client.chat.completions.create(**options)
+                    log_usage(response, "review" if review else "generation", model)
                     choice = response.choices[0]
                     answer = choice.message.content
                     if review and getattr(choice, "finish_reason", None) == "length":
                         print("AI review response truncated:", model)
                         break
                     if isinstance(answer, str) and answer.strip():
-                        print("AI Engine (Review):" if review else "AI Engine:", model)
+                        print("AI Engine (Review):" if review else "AI Engine:", model, flush=True)
                         return answer
                     break
                 except APIError as error:
                     status = getattr(error, "status_code", None)
                     # Do not log response bodies, prompts, API keys or credentials.
                     print("Cloud unavailable (review):" if review else "Cloud unavailable:",
-                          type(error).__name__, "HTTP:", status)
+                          type(error).__name__, "model:", model, "HTTP:", status, flush=True)
                     wait = _rate_limit_wait(error)
-                    if review and status == 429:
-                        if not review_retry_used and wait is not None:
+                    if status == 429:
+                        if review and not review_retry_used and wait is not None:
                             review_retry_used = True
                             print("AI review: waiting", wait, "seconds before one retry.")
                             time.sleep(wait)
@@ -105,10 +176,15 @@ def generate_response(prompt):
             if stop_review:
                 break
 
-    if review:
-        print("AI evidence review unavailable: local fallback disabled for review.")
-        raise RuntimeError("Cloud evidence review unavailable")
+    if cloud_retry_remaining():
+        print("Cloud cooldown active (seconds remaining):", math.ceil(cloud_retry_remaining()), flush=True)
 
+    if review:
+        print("AI evidence review unavailable: local fallback disabled for review.", flush=True)
+        raise EvidenceReviewUnavailable(math.ceil(cloud_retry_remaining()))
+
+    if _AUTO_RESEARCH.get() and cloud_retry_remaining():
+        raise EvidenceOnlyMode(math.ceil(cloud_retry_remaining()))
     # Keep the original ordinary generation/local fallback behavior unchanged.
     print("AI Engine:", LOCAL_MODEL)
     response = requests.post(

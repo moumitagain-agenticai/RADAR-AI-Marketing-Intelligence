@@ -149,19 +149,24 @@ def risk_flags(report, sections, now=None):
                 flags.append("SWOT dimension missing: " + name)
     return flags
 
-def checked_intelligence(model_call, prompt, news, profile, sections, now, fallback=None):
+def checked_intelligence(model_call, prompt, news, profile, sections, now, fallback=None, fallback_label=None):
     extra = QUALITY_RULES + "\nPlan start: " + str(now.date()) + ". " + event_instruction(now, profile["ids"])
     result = generate_checked_report(model_call, prompt + "\n\n" + extra, news["count"], profile["ids"])
     report = result["report"]
-    flags = risk_flags(report, sections, now)
+    skipped=result.get("evidence_only",False)
+    flags = [] if skipped else risk_flags(report, sections, now)
     incomplete = bool(result["issues"]) or "review completed" not in result["status"]
     if flags or incomplete:
-        reasons = list(dict.fromkeys(flags + result["issues"] + (["AI review not confirmed complete."] if incomplete else [])))
+        reasons = list(dict.fromkeys(flags + result["issues"] + (["AI review not confirmed complete."] if incomplete and not skipped else [])))
         if fallback:
             safe = fallback()
+            from services.research_service import page_leads
+            page_evidence=page_leads(profile)
+            if page_evidence and "Retrieved public-page reading list (not independently verified)" not in safe:
+                safe += "\n\n"+page_evidence
             if not check_report(safe, news["count"], profile["ids"]) and not missing_sections(safe, sections):
                 return {"report": safe,
-                        "status": "Controlled strategy draft from dated, source-backed background; live AI draft not released because its quality review was incomplete or a risk was flagged. Human approval and fresh source checks required.",
+                        "status": ("Controlled strategy draft; AI analysis unavailable. Showing source leads and proposed actions." if skipped else (fallback_label or "Controlled strategy draft from dated, source-backed background; live AI draft not released because its quality review was incomplete or a risk was flagged. Human approval and fresh source checks required.")) + " Human review required.",
                         "issues": reasons}
         # Keep the source list visible, but do not release potentially misleading output.
         return {"report": "**AI strategy draft not released.** The quality check could not confirm a usable report. Review the collected headlines and background below, then retry. No conclusions or marketing claims have been approved.",

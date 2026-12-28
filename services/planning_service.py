@@ -7,6 +7,8 @@ from services.ai_service import generate_response
 from services.news_service import fetch_news
 from services.guardrail_service import validate_inputs, normalize_citations
 from services.intelligence_quality import enriched_context, news_context, checked_intelligence
+from services.research_service import collect, extend_profile
+from services.web_research_service import enrich_web
 from services.planning_baselines import (GTM_SECTIONS, CAMPAIGN_SECTIONS, GTM_GUIDE, CAMPAIGN_GUIDE,
     CHANNELS, gtm_draft, campaign_draft)
 
@@ -111,13 +113,15 @@ def _source_appendix(refs, news, profile, report):
         else:
             for i in items:
                 lines.append(f"- [{i['title']}]({i['url']}) — {i['publisher'] or 'Publisher not supplied'}, {i['date'] or 'date unknown'}.")
+    verified_pages=[f"[{label}]({url}) — {suffix}" for key,(label,url,suffix) in refs.items() if key.startswith("P") and key[1:].isdigit() and int(key[1:])>=500]
+    web_inventory=("\n\n## Additional public webpage leads\n\n"+"\n".join("- "+page for page in verified_pages)+"\n\nPage text retrieved; not all pages were used in the plan. Publisher claims require verification.") if verified_pages else ""
     omitted=sum(k.startswith("P") for k in refs)-len(used)
     return ("\n\n## Company and Market Background Sources\n\n" +
         ("; ".join(used) if used else "No matching background records used in factual claims.") +
         ("\n\nOther uncited background records omitted from this list." if omitted else "") +
-        "\n\nDated background; not proof of availability or independent performance." +
+        "\n\nBackground records and public webpage text where retrieved; access dates are not publication dates, and these sources are not proof of current availability or independent performance." +
         "\n\n## Recent News Sources\n\n" + ("\n".join(lines) if lines else "No recent news sources available.") +
-        ("\n\nHeadlines and links (some via Google News redirects); full articles not independently verified. Repeated coverage is not separate events." if lines else ""))
+        ("\n\nHeadlines and links (some via Google News redirects); full articles not independently verified. Repeated coverage is not separate events." if lines else "")+web_inventory)
 
 def _complete(report, headings, phase_labels):
     matches = list(re.finditer(r"(?m)^##\s+(.*?)\s*$", report))
@@ -136,7 +140,7 @@ def _complete(report, headings, phase_labels):
     return True
 
 def generate_plan(kind, company, offer, market, audience, objective, max_age_days=30,
-                  duration=90, channels=None, use_ai=True, now=None):
+                  duration=90, channels=None, use_ai=True, now=None, web_research=False):
     if kind not in ("gtm","campaign"):
         raise ValueError("Unknown planning mode")
     supplied = dict(company=company, offer=offer, market=market, audience=audience, objective=objective)
@@ -157,18 +161,11 @@ def generate_plan(kind, company, offer, market, audience, objective, max_age_day
         return {"report":"","status":"Input required","errors":["Each brief field needs readable text."]}
     channels = list(dict.fromkeys(channels or []))
     now = now or datetime.now(timezone.utc)
-    # Query company and market, not the entire strategic brief.
-    try:
-        articles = fetch_news(f'{company.strip()} {market.strip()}', limit=6, max_age_days=max_age_days)
-        # A malformed response is treated as unavailable.
-        if not isinstance(articles,list):
-            raise ValueError("Unexpected news result")
-        news = news_context(articles)
-        news_status = "News retrieval completed."
-    except Exception:
-        news = news_context([])
-        news_status = "News retrieval unavailable."
-    profile = enriched_context(now, company, market)
+    research=collect(fetch_news, company, market+" "+offer, "", max_age_days, now)
+    news=news_context(research["recent"])
+    news_status=research["status"]
+    profile=extend_profile(enriched_context(now,company,market),research["background"],max_age_days)
+    profile=enrich_web(profile,company,market,"",offer+"; "+objective,web_research and use_ai)
     refs = registry(profile, news)
     sections, guide = (GTM_SECTIONS,GTM_GUIDE) if kind=="gtm" else (CAMPAIGN_SECTIONS,CAMPAIGN_GUIDE)
     if kind=="gtm":

@@ -9,6 +9,8 @@ from services.guardrail_service import (
     validate_inputs,
 )
 from services.intelligence_quality import enriched_context, news_context, checked_intelligence
+from services.research_service import collect, extend_profile, generic_draft
+from services.web_research_service import enrich_web
 from services.intelligence_baselines import STAKEHOLDER_SECTIONS, stakeholder_fallback
 
 
@@ -23,7 +25,7 @@ def _collect(query, label, limit, days):
         return [], f"- {label}: News retrieval unavailable"
 
 
-def analyze_stakeholder_channel(company, target_market, objective, max_age_days=30):
+def analyze_stakeholder_channel(company, target_market, objective, max_age_days=30, web_research=False):
     fields = {
         "company name": company,
         "target industry and geography": target_market,
@@ -40,21 +42,11 @@ def analyze_stakeholder_channel(company, target_market, objective, max_age_days=
     start = now - timedelta(days=max_age_days)
     period = f"{start:%d %b %Y %H:%M} to {now:%d %b %Y %H:%M} UTC"
 
-    # Two bounded, independent news searches; keep total evidence compact.
-    # They run concurrently so one slow search need not delay starting the other.
-    company_query = '"' + company.replace('"', '') + '"'
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        company_future = executor.submit(
-            _collect, company_query, "Company search", 5, max_age_days)
-        market_future = executor.submit(
-            _collect, target_market, "Industry/market search", 3, max_age_days)
-        company_news, company_status = company_future.result()
-        market_news, market_status = market_future.result()
-    news = news_context(
-        [dict(article, search_company=company) for article in company_news] + market_news
-    )
-    profile = enriched_context(now, company, target_market)
-    news_status = company_status + "\n" + market_status
+    research=collect(fetch_news,company,target_market,"",max_age_days,now)
+    news=news_context(research["recent"])
+    profile=extend_profile(enriched_context(now,company,target_market),research["background"],max_age_days)
+    profile=enrich_web(profile,company,target_market,"",objective,web_research)
+    news_status=research["status"]
     section_spec = "\n".join(f"## {i}. {name}" for i, name in enumerate(SECTIONS, 1))
     news_ids = ", ".join(f"Source {i}" for i in range(1, news["count"] + 1)) or "None"
     profile_ids = ", ".join("Profile " + value for value in profile["ids"]) or "None"
@@ -117,7 +109,8 @@ Use clear short bullet lists or compact Markdown tables, no decorative symbols.
 Do not repeat the title, company header, objective or dates.
 """
     result = checked_intelligence(generate_response, prompt, news, profile, STAKEHOLDER_SECTIONS, now,
-                                  fallback=stakeholder_fallback(company, target_market, objective, profile["ids"], now))
+                                  fallback=stakeholder_fallback(company, target_market, objective, profile["ids"], now) or (lambda: generic_draft("stakeholder", company, target_market, research["recent"], profile, objective)),
+                                  fallback_label="Controlled strategy draft; AI draft not released. Use evidence leads and proposed actions, not unverified findings.")
     report = result["report"]
     issues = list(result["issues"])
     status = result["status"]
@@ -133,7 +126,7 @@ Do not repeat the title, company header, objective or dates.
         f"**Possible overlapping coverage:** {news['overlap_groups']} lexical groups; {news['known_groups']} known-announcement groups (may intersect; not event counts).\n\n"
         f"**Company background:** {profile['status']}\n\n"
         f"**Evidence review status:** {status}\n\n"
-        "**Evidence scope:** News headlines and sourced company background; full articles have not been independently verified. Stakeholder roles and proposed channels require validation before use.\n\n"
+        "**Evidence scope:** News headlines, dated records and accessible public webpage text where retrieved; publisher claims and report conclusions are not independently verified. Stakeholder roles and proposed channels require validation before use.\n\n"
     )
     if not news["count"]:
         header += "**Warning: No recent news available.** Strategy is based on available company background and clearly labelled hypotheses.\n\n"
