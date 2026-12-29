@@ -12,7 +12,9 @@ from config import GROQ_MODEL, GROQ_FAST_MODEL, LOCAL_MODEL, OLLAMA_URL
 
 load_dotenv()
 
-_REVIEW_TOKEN_LIMIT = 4096
+_REVIEW_TOKEN_LIMIT = 1400
+_AUDITED_DRAFT_TOKEN_LIMIT = 2200
+_SMALL_REVIEW_TOKEN_LIMIT = 750
 _REVIEW_MAX_WAIT = 45.0
 _GPT_OSS_MODELS = {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}
 _COOLDOWN_UNTIL = 0.0
@@ -42,9 +44,10 @@ def evidence_only_mode(disabled, automatic=False):
 
 class EvidenceReviewUnavailable(RuntimeError):
     """Expose only a safe cooldown duration to the report quality gate."""
-    def __init__(self, retry_after_seconds=0):
+    def __init__(self, retry_after_seconds=0, request_too_large=False):
         super().__init__("Cloud evidence review unavailable")
         self.retry_after_seconds = retry_after_seconds
+        self.request_too_large = request_too_large
 
 
 def cloud_retry_remaining():
@@ -118,6 +121,8 @@ def generate_response(prompt):
     if _MODEL_DISABLED.get() or (_AUTO_RESEARCH.get() and cloud_retry_remaining()):
         raise EvidenceOnlyMode(math.ceil(cloud_retry_remaining()))
     review = _is_evidence_review(prompt)
+    audited_draft = not review and "MANDATORY EVIDENCE AND STRATEGY RULES" in prompt
+    request_too_large = False
     api_key = os.getenv("GROQ_API_KEY")
 
     if review and "\n\nDRAFT START\n[Offline backup - limited analysis]" in prompt:
@@ -130,29 +135,36 @@ def generate_response(prompt):
         models = list(dict.fromkeys(model for model in choices if model))
         review_retry_used = False
         stop_review = False
+        small_review = False
         for model in models:
             while True:
                 if cloud_retry_remaining():
                     break
+                content = _review_prompt(prompt) if review else prompt
+                limit = (_SMALL_REVIEW_TOKEN_LIMIT if small_review else _REVIEW_TOKEN_LIMIT) if review else (_AUDITED_DRAFT_TOKEN_LIMIT if audited_draft else 4096)
                 options = dict(model=model,
-                               messages=[{"role": "user", "content": _review_prompt(prompt) if review else prompt}],
+                               messages=[{"role": "user", "content": content}],
                                temperature=0.1 if review else 0.3,
-                               max_completion_tokens=_REVIEW_TOKEN_LIMIT if review else 4096)
+                               max_completion_tokens=limit)
+                if review or audited_draft:
+                    print("AI request budget:", "review" if review else "audited draft", model,
+                          "input_bytes=" + str(len(content.encode("utf-8"))),
+                          "max_completion_tokens=" + str(limit), flush=True)
                 if review and model in _GPT_OSS_MODELS:
-                    # Lower reasoning overhead on the fast reviewer only; maintain the
-                    # main model's default medium effort when used as backup reviewer.
-                    # extra_body is passed by the SDK to the documented API parameters.
+                    # Compact reasoning; the entire task, evidence and draft still reach the reviewer.
                     options["extra_body"] = {
-                        "reasoning_effort": "low" if model == "openai/gpt-oss-20b" else "medium",
+                        "reasoning_effort": "low",
                         "response_format": {"type": "json_object"},
                     }
+                elif audited_draft and model in _GPT_OSS_MODELS:
+                    options["extra_body"] = {"reasoning_effort": "low"}
                 try:
                     response = client.chat.completions.create(**options)
                     log_usage(response, "review" if review else "generation", model)
                     choice = response.choices[0]
                     answer = choice.message.content
-                    if review and getattr(choice, "finish_reason", None) == "length":
-                        print("AI review response truncated:", model)
+                    if (review or audited_draft) and getattr(choice, "finish_reason", None) == "length":
+                        print("AI response truncated:", "review" if review else "audited draft", model, flush=True)
                         break
                     if isinstance(answer, str) and answer.strip():
                         print("AI Engine (Review):" if review else "AI Engine:", model, flush=True)
@@ -163,6 +175,16 @@ def generate_response(prompt):
                     # Do not log response bodies, prompts, API keys or credentials.
                     print("Cloud unavailable (review):" if review else "Cloud unavailable:",
                           type(error).__name__, "model:", model, "HTTP:", status, flush=True)
+                    if status == 413 and review:
+                        request_too_large = True
+                        if not small_review:
+                            # One smaller response reservation; never truncate source context or draft.
+                            small_review = True
+                            print("Review request too large; retrying once with smaller response budget.", flush=True)
+                            continue
+                        # Do not send the same oversized payload to another model.
+                        stop_review = True
+                        break
                     wait = _rate_limit_wait(error)
                     if status == 429:
                         if review and not review_retry_used and wait is not None:
@@ -181,7 +203,7 @@ def generate_response(prompt):
 
     if review:
         print("AI evidence review unavailable: local fallback disabled for review.", flush=True)
-        raise EvidenceReviewUnavailable(math.ceil(cloud_retry_remaining()))
+        raise EvidenceReviewUnavailable(math.ceil(cloud_retry_remaining()), request_too_large=request_too_large)
 
     if _AUTO_RESEARCH.get() and cloud_retry_remaining():
         raise EvidenceOnlyMode(math.ceil(cloud_retry_remaining()))
